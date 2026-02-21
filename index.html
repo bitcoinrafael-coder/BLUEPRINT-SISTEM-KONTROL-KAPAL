@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blueprint Permesinan Kapal - Offline</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #1e40af 50%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1800px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .header p { font-size: 14px; opacity: 0.9; }
+        
+        .offline-guide {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            color: white;
+            border: 2px solid #34d399;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .offline-guide h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .offline-guide ol {
+            margin-left: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .offline-guide code {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        .legend {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            color: white;
+            font-size: 12px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .systems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .system-card {
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .system-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        .system-card.selected {
+            border-color: #fcd34d;
+            box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.3);
+            transform: scale(1.05);
+        }
+        .system-card-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+        .system-icon { font-size: 24px; }
+        .system-name {
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+        
+        .detail-panel {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 2px solid #3b82f6;
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .detail-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .close-btn {
+            background: #e5e7eb;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #6b7280;
+        }
+        .close-btn:hover {
+            background: #d1d5db;
+            color: #374151;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 12px;
+            font-size: 12px;
+        }
+        .detail-section {
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid;
+        }
+        .detail-section h3 {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .detail-section p {
+            line-height: 1.6;
+            color: #374151;
+        }
+        
+        .sec-mechanical { background: #fef2f2; border-color: #ef4444; }
+        .sec-mechanical h3 { color: #b91c1c; }
+        .sec-electrical { background: #fefce8; border-color: #eab308; }
+        .sec-electrical h3 { color: #a16207; }
+        .sec-pneumatic { background: #ecfeff; border-color: #06b6d4; }
+        .sec-pneumatic h3 { color: #0e7490; }
+        .sec-hydraulic { background: #eff6ff; border-color: #3b82f6; }
+        .sec-hydraulic h3 { color: #1e40af; }
+        .sec-actuator { background: #f0fdf4; border-color: #22c55e; }
+        .sec-actuator h3 { color: #15803d; }
+        .sec-flow {
+            background: linear-gradient(135deg, #faf5ff 0%, #fce7f3 100%);
+            border-color: #a855f7;
+            grid-column: 1 / -1;
+        }
+        .sec-flow h3 { color: #7c3aed; }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        
+        @media (max-width: 768px) {
+            .systems-grid { grid-template-columns: repeat(2, 1fr); }
+            .detail-grid { grid-template-columns: 1fr; }
+            .offline-guide { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <span>🚢</span>
+                BLUEPRINT PERMESINAN KAPAL
+            </h1>
+            <p>Panduan Lengkap: Mekanik • Elektrikal • Pneumatik • Hidrolik • Aktuator</p>
+            <p style="color: #4ade80; font-weight: bold; margin-top: 4px;">✅ 12 SISTEM LENGKAP | 📖 Klik untuk detail tanpa scroll!</p>
+        </div>
+
+        <!-- Panduan Offline -->
+        <div class="offline-guide">
+            
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <span style="color: #ef4444;">⚙️</span>
+                    <span>Mekanik</span>
+                </div>
+                <div class="legend-item">
+                    <span style="color: #eab308;">⚡</span>
+                    <span>Elektrikal</span>
+                </div>
+                <div class="legend-item">
+                    <span style="color: #06b6d4;">🌬️</span>
+                    <span>Pneumatik</span>
+                </div>
+                <div class="legend-item">
+                    <span style="color: #3b82f6;">💧</span>
+                    <span>Hidrolik</span>
+                </div>
+                <div class="legend-item">
+                    <span style="color: #22c55e;">📊</span>
+                    <span>Aktuator</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Systems Grid -->
+        <div class="systems-grid" id="systemsGrid"></div>
+
+        <!-- Detail Panel -->
+        <div id="detailPanel" style="display: none;"></div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>💡 Klik card sistem → Detail langsung visible tanpa scroll!</p>
+            <p>⚓ 12 Sistem Lengkap • Siap Offline • Untuk Taruna ETO & Teknika</p>
+        </div>
+    </div>
+
+    <script>
+        const systems = [
+            {
+                id: 'main-engine',
+                name: 'MAIN ENGINE',
+                icon: '⚙️',
+                color: '#dc2626',
+                mechanical: 'Piston, Crankshaft, Camshaft, Connecting Rod, Cylinder Liner, Valve (Inlet & Exhaust), Bearing (Main & Big End), Flywheel',
+                electrical: 'Starter Motor, ECU (Engine Control Unit), Temperature Sensor, Pressure Sensor, RPM Sensor, Alarm System, Wiring Harness',
+                pneumatic: 'Starting Air System, Air Distributor Valve, Starting Air Valve, Air Receiver (30 bar)',
+                hydraulic: 'Governor Hydraulic Control, Fuel Injection Pump (300-1000 bar), VIT (Variable Injection Timing), Servo Oil System',
+                actuator: 'Fuel Rack Actuator, VIT Actuator, Starting Valve Actuator, Governor Servo',
+                flow: 'BBM dari tangki → Fuel pump → Injection pump → Starting air (30 bar) → Distributor → Udara dorong piston → Firing → Pembakaran → Piston turun → Connecting rod tarik crankshaft → Crankshaft putar → Shaft → Propeller → Kapal bergerak'
+            },
+            {
+                id: 'aux-engine',
+                name: 'AUX ENGINE / GENSET',
+                icon: '⚡',
+                color: '#ca8a04',
+                mechanical: 'Diesel Engine 4-tak, Alternator Rotor & Stator, Coupling (Flexible), Flywheel, Damper, Foundation Bolt',
+                electrical: 'AVR (Automatic Voltage Regulator), Circuit Breaker (ACB/MCCB), Synchronizing Panel, kW Meter, Frequency Meter, Voltage Meter, CT (Current Transformer)',
+                pneumatic: 'Starting Air System (electric/air start)',
+                hydraulic: 'Governor System (hidrolik kontrol kecepatan), Governor Actuator',
+                actuator: 'Governor Actuator (fuel rack), AVR Exciter (arus eksitasi), Circuit Breaker Trip Coil',
+                flow: 'Diesel engine start → Engine 1500 RPM (50Hz) atau 1800 RPM (60Hz) → Coupling transfer putaran → Rotor alternator berputar → Stator induksi → Tegangan 3-phase → AVR detect voltage → Adjust excitation → Output 440V/220V → Circuit breaker close → Switchboard → Distribusi ke panel kapal'
+            },
+            {
+                id: 'turbocharger',
+                name: 'TURBOCHARGER',
+                icon: '🌀',
+                color: '#2563eb',
+                mechanical: 'Turbine Wheel, Compressor Wheel, Shaft (20,000-100,000 RPM), Bearing (Journal & Thrust), Turbine Housing, Compressor Housing, Nozzle Ring, Diffuser',
+                electrical: 'Speed Sensor (RPM turbo), Temperature Sensor (Exhaust), Temperature Sensor (Air Outlet), Bearing Temperature Sensor, Vibration Sensor',
+                pneumatic: 'Udara Bertekanan (Output ke scavenge air receiver), Wastegate (kadang pneumatic), Blowoff Valve',
+                hydraulic: 'VTG (Variable Turbine Geometry) - kadang pakai aktuator hidrolik pada tipe modern',
+                actuator: 'Wastegate Actuator (pneumatic/electric), VTG Actuator (variable geometry)',
+                flow: 'Gas buang panas ME → Turbine housing → Nozzle ring arahkan gas → Turbine wheel putar cepat → Shaft hubungkan ke compressor → Compressor wheel hisap udara → Udara dikompresi → Udara panas → Air cooler → Udara dingin → Scavenge air receiver → ME dapat udara lebih banyak → Pembakaran sempurna'
+            },
+            {
+                id: 'boiler',
+                name: 'BOILER SYSTEM',
+                icon: '🔥',
+                color: '#ea580c',
+                mechanical: 'Fire Tube / Water Tube, Steam Drum, Water Drum, Feed Water Pump, Safety Valve, Blow Down Valve, Superheater, Economizer',
+                electrical: 'Electric Burner / Diesel Burner, Ignition Transformer, Level Controller, Pressure Switch, Flame Detector (Photocell), Control Panel, Feed Water Pump Motor',
+                pneumatic: 'Atomizing Air (untuk oil burner), FD Fan (Forced Draft) supply udara pembakaran',
+                hydraulic: 'Feed Water Pump (mechanical) - pompa bertekanan tinggi',
+                actuator: 'Fuel Valve Solenoid (buka/tutup BBM), Feed Water Control Valve (auto level), Modulating Damper',
+                flow: 'Pressure switch detect steam turun → Burner aktif → FD fan supply udara → Ignition spark → Fuel solenoid buka → BBM terbakar → Photocell detect nyala → Api panaskan tube → Air mendidih → Steam naik → Level turun → Feed pump supply air → Steam keluar → Burner stop'
+            },
+            {
+                id: 'steering-gear',
+                name: 'STEERING GEAR',
+                icon: '🧭',
+                color: '#16a34a',
+                mechanical: 'Rudder (daun kemudi), Rudder Stock (poros rudder), Tiller Arm, Rudder Carrier Bearing, Pintles',
+                electrical: 'Electric Motor Pump (380-440V), Control Unit, NFU Sensor (feedback posisi), Rudder Angle Indicator, Emergency Power Supply',
+                pneumatic: 'Tidak ada sistem pneumatik utama',
+                hydraulic: 'Hydraulic Pump (150-200 bar), Ram/Cylinder (double acting), Oil Tank, Valve Block (4-way), Relief Valve, Hydraulic Oil (ISO VG 46/68)',
+                actuator: 'Hydraulic Ram Double Acting, Control Valve (arah aliran), Solenoid Valve',
+                flow: 'Nahkoda putar wheel / Autopilot → Signal elektrik → Control unit → Solenoid valve aktif → Electric motor nyala → Hydraulic pump bekerja → Pump dorong oli 150-200 bar → Valve block arahkan → Ram dorong tiller → Rudder berbelok → NFU sensor detect → Motor stop'
+            },
+            {
+                id: 'purifier',
+                name: 'PURIFIER (FO/LO)',
+                icon: '💧',
+                color: '#9333ea',
+                mechanical: 'Bowl / Centrifuge (6000-7000 RPM), Disc Stack, Vertical Shaft, Gear Drive, Bearing, Frame, Paring Disc',
+                electrical: 'Motor Listrik 3-phase (11-15 kW), Heater elektrik (90-98°C), Solenoid Valve, Control Panel, Timer, Temperature Controller, Vibration Sensor',
+                pneumatic: 'Operating Water (kadang pakai air bertekanan)',
+                hydraulic: 'Operating Water System (air 3-5 bar untuk buka bowl), Closing Water, Sliding Bowl Bottom',
+                actuator: 'Solenoid Valve Bowl Opening, Operating Water Valve, Sludge Discharge Valve',
+                flow: 'Fuel oil dari tank → Heater 90-98°C → Oil masuk bowl 6000-7000 RPM → Gaya sentrifugal pisahkan → Air & sludge keluar → Minyak bersih naik → Paring disc keluarkan → Timer aktif → Bowl buka → Sludge keluar → Bowl tertutup lagi'
+            },
+            {
+                id: 'compressor',
+                name: 'AIR COMPRESSOR',
+                icon: '🌬️',
+                color: '#0891b2',
+                mechanical: 'Piston, Cylinder LP & HP (2 stage), Crankshaft, Connecting Rod, Valve Suction & Discharge, Intercooler, Aftercooler, Flywheel',
+                electrical: 'Motor Listrik 3-phase (15-37 kW), Pressure Switch (auto 25-30 bar), Auto Controller, Temperature Sensor, Motor Starter (DOL/Star-Delta)',
+                pneumatic: 'Udara Output (30 bar), Unloader Valve, Safety Valve (set 35 bar), Air Receiver',
+                hydraulic: 'Tidak ada sistem hidrolik',
+                actuator: 'Unloader Valve Pneumatic, Pressure Switch Actuator',
+                flow: 'Pressure <25 bar → Motor nyala → Crankshaft gerakkan piston → Stage 1: Piston hisap udara → Kompresi 4-7 bar → Intercooler → Stage 2: Kompresi 30 bar → Aftercooler → Air receiver → Pressure 30 bar → Motor stop'
+            },
+            {
+                id: 'pumps',
+                name: 'PUMPS',
+                icon: '💦',
+                color: '#0d9488',
+                mechanical: 'Impeller (Centrifugal), Gear, Piston (Reciprocating), Screw, Casing, Shaft, Bearing, Mechanical Seal, Strainer',
+                electrical: 'Motor Listrik AC (0.5-100 kW), Starter, Pressure Switch, Flow Meter, Level Switch, Control Panel, Overload Protection',
+                pneumatic: 'Diaphragm Pump (pakai udara), Air-operated Valve',
+                hydraulic: 'Hydraulic Pump (untuk crane/winch), Piston Pump (up to 350 bar), Gear Pump Hydraulic',
+                actuator: 'Motor Starter Contactor, Pressure Switch Actuator',
+                flow: 'Motor nyala → Shaft putar impeller → Impeller hisap fluida dari inlet → Gaya sentrifugal lempar keluar → Fluida keluar dengan tekanan tinggi → Pressure switch monitor → Mechanical seal cegah kebocoran'
+            },
+            {
+                id: 'deck-machinery',
+                name: 'DECK MACHINERY',
+                icon: '⚓',
+                color: '#374151',
+                mechanical: 'Windlass, Winch, Drum/Gypsy, Gearbox, Brake System, Clutch, Chain Stopper, Crane Boom, Wire Rope',
+                electrical: 'Electric Motor (50-200 kW), Control Panel, Pendant Control, Limit Switch, Emergency Stop, Load Indicator, Brake Solenoid',
+                pneumatic: 'Pneumatic Brake, Air-operated Clutch',
+                hydraulic: 'Hydraulic Motor, Hydraulic Pump, Oil Tank, Control Valve, Cylinder Crane, Luffing Cylinder, Slewing Motor, Brake Valve',
+                actuator: 'Hydraulic Cylinder, Electric Brake, Hydraulic Motor (drum), Clutch Actuator',
+                flow: 'Operator tekan control → Hydraulic pump start → Pump dorong oli → Control valve arahkan → Hydraulic motor putar gearbox → Gearbox putar gypsy → Rantai jangkar naik → Jangkar terangkat → Brake engage'
+            },
+            {
+                id: 'hvac',
+                name: 'HVAC & REFRIGERATION',
+                icon: '❄️',
+                color: '#0284c7',
+                mechanical: 'Compressor, Condenser, Evaporator, Expansion Valve, Receiver, Dryer/Filter, Fan/Blower, Duct System',
+                electrical: 'Compressor Motor (5-50 kW), Thermostat, Pressure Switch HP & LP, Fan Motor, Control Panel, Temperature Display, Timer Defrost',
+                pneumatic: 'Tidak ada sistem pneumatik utama',
+                hydraulic: 'Tidak ada sistem hidrolik',
+                actuator: 'Expansion Valve Thermostatic, Solenoid Valve, Damper Motor',
+                flow: 'Thermostat detect suhu tinggi → Compressor start → Compressor tekan refrigerant → Gas panas ke condenser → Fan condenser → Refrigerant jadi cair → Lewat dryer → Expansion valve turunkan tekanan → Refrigerant dingin → Evaporator serap panas → Udara dingin → Siklus berulang'
+            },
+            {
+                id: 'thruster',
+                name: 'BOW/STERN THRUSTER',
+                icon: '🚢',
+                color: '#4f46e5',
+                mechanical: 'Propeller Fixed/CPP (tunnel samping), Tunnel, Shaft, Gearbox, Bearing, Blade CPP, Seal System',
+                electrical: 'Electric Motor (200-1000 kW), VFD (Variable Frequency Drive), Joystick Control, Current Limiter, Emergency Stop, RPM Display',
+                pneumatic: 'Tidak ada sistem pneumatik',
+                hydraulic: 'Hydraulic Motor, Hydraulic Pump (150-200 bar), Oil Tank, Valve Block, CPP Hydraulic System',
+                actuator: 'Electric/Hydraulic Motor, VFD Output, CPP Actuator (hydraulic cylinder)',
+                flow: 'Joystick putar → Signal ke control → VFD atur frekuensi / Hydraulic pump aktif → Motor putar shaft → Propeller berputar dalam tunnel → Air terdorong → Thrust samping → Kapal bergerak sideways → Joystick netral → Motor stop'
+            },
+            {
+                id: 'fire-safety',
+                name: 'FIRE & SAFETY',
+                icon: '🚨',
+                color: '#b91c1c',
+                mechanical: 'Fire Pump (centrifugal), Fire Main Piping, Fire Nozzle/Hose, Hydrant Valve, CO₂ Bottle (60 bar), CO₂ Piping, Sprinkler Head',
+                electrical: 'Fire Pump Motor (utama + emergency), Smoke Detector, Heat Detector, Fire Alarm Panel, Manual Call Point, Fire Bell/Siren, Emergency Lighting',
+                pneumatic: 'CO₂ Gas System (60 bar), Pneumatic Release Valve, Pilot Bottle, Master Valve (CO₂ bank)',
+                hydraulic: 'Hydraulic Fire Door Closer, Hydraulic Damper',
+                actuator: 'CO₂ Release Actuator (solenoid/pneumatic), Fire Damper Actuator (motor elektrik), Fire Door Magnetic Release, Sprinkler Valve Actuator',
+                flow: 'Detector deteksi kebakaran → Signal ke alarm panel → Alarm bell/siren → Emergency lighting nyala → WATER: Fire pump start → Supply air → Hose → Semprotkan air | CO₂: Personel keluar → Tutup ventilasi → Aktifkan CO₂ → Pilot bottle trigger master valve → CO₂ discharge → Gas masuk ruangan → Api padam'
+            }
+        ];
+
+        let selectedSystemId = null;
+
+        function renderSystems() {
+            const grid = document.getElementById('systemsGrid');
+            grid.innerHTML = systems.map(sys => `
+                <div class="system-card ${selectedSystemId === sys.id ? 'selected' : ''}" 
+                     style="background-color: ${sys.color};"
+                     onclick="selectSystem('${sys.id}')">
+                    <div class="system-card-content">
+                        <div class="system-icon">${sys.icon}</div>
+                        <div class="system-name">${sys.name}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectSystem(id) {
+            selectedSystemId = id;
+            const system = systems.find(s => s.id === id);
+            renderSystems();
+            renderDetail(system);
+        }
+
+        function renderDetail(system) {
+            const panel = document.getElementById('detailPanel');
+            panel.style.display = 'block';
+            panel.innerHTML = `
+                <div class="detail-header">
+                    <div class="detail-title">
+                        <span>${system.icon}</span>
+                        ${system.name}
+                    </div>
+                    <button class="close-btn" onclick="closeDetail()">✕</button>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail-section sec-mechanical">
+                        <h3>⚙️ MEKANIK</h3>
+                        <p>${system.mechanical}</p>
+                    </div>
+                    <div class="detail-section sec-electrical">
+                        <h3>⚡ ELEKTRIKAL</h3>
+                        <p>${system.electrical}</p>
+                    </div>
+                    <div class="detail-section sec-pneumatic">
+                        <h3>🌬️ PNEUMATIK</h3>
+                        <p>${system.pneumatic}</p>
+                    </div>
+                    <div class="detail-section sec-hydraulic">
+                        <h3>💧 HIDROLIK</h3>
+                        <p>${system.hydraulic}</p>
+                    </div>
+                    <div class="detail-section sec-actuator">
+                        <h3>📊 AKTUATOR</h3>
+                        <p>${system.actuator}</p>
+                    </div>
+                    <div class="detail-section sec-flow">
+                        <h3>🔄 ALUR KERJA SISTEM</h3>
+                        <p>${system.flow}</p>
+                    </div>
+                </div>
+            `;
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeDetail() {
+            selectedSystemId = null;
+            document.getElementById('detailPanel').style.display = 'none';
+            renderSystems();
+        }
+
+        // Initialize
+        renderSystems();
+    </script>
+</body>
+</html>
